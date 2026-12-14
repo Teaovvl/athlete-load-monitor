@@ -1,0 +1,21 @@
+flowchart TB
+  LIS["app/listeners.ts<br/>(оркестрация модулей)"]
+  AL["alerts"]
+  WL["workload<br/>адаптеры · слияние · ACWR · прогноз"]
+  SES["sessions"]
+  ATH["athletes"]
+  SET["settings"]
+  AUTH["auth"]
+  AL --> WL
+  AL --> ATH
+  WL --> SES
+  WL --> ATH
+  WL --> SET
+  SES --> ATH
+  LIS -. "создана тренировка → перезагрузка данных" .-> WL
+  LIS -. "HTTP 401 → выход" .-> AUTH
+  LIS -. "настройки → сохранение, HTTP-конфигурация" .-> SET
+  classDef feat fill:#eff6ff,stroke:#3b82f6,color:#0f172a,font-size:15px;
+  classDef app fill:#fef3c7,stroke:#d97706,color:#0f172a,font-size:15px;
+  class AUTH,SET,ATH,SES,WL,AL feat;
+  class LIS app;

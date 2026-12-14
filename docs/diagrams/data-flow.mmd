@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant P as Presenter<br/>(SessionForm)
+  participant C as Container<br/>(CreateSessionContainer)
+  participant T as Thunk<br/>(createSession)
+  participant H as httpClient
+  participant M as Mock REST API<br/>(MSW)
+  participant S as Redux store
+  participant L as Listener<br/>(app layer)
+  participant D as Dashboard containers
+  P->>C: onSubmit(values)
+  C->>T: dispatch(createSession(values))
+  T->>S: sessions/create/pending (createStatus = loading)
+  T->>H: POST /api/sessions
+  H->>M: fetch()
+  M-->>H: 201 Created
+  H-->>T: Session
+  T->>S: sessions/create/fulfilled (addOne)
+  S-->>L: action observed
+  L->>S: dispatch(fetchSensorData())
+  S-->>D: new records → memoised selectors recompute ACWR, risk, alerts

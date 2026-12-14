@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant P as Презентер<br/>(SessionForm)
+  participant C as Контейнер<br/>(CreateSessionContainer)
+  participant T as Thunk<br/>(createSession)
+  participant H as httpClient
+  participant M as Мок REST API<br/>(MSW)
+  participant S as Redux store
+  participant L as Слушатель<br/>(слой app)
+  participant D as Контейнеры дашборда
+  P->>C: onSubmit(values)
+  C->>T: dispatch(createSession(values))
+  T->>S: sessions/create/pending (createStatus = loading)
+  T->>H: POST /api/sessions
+  H->>M: fetch()
+  M-->>H: 201 Created
+  H-->>T: Session
+  T->>S: sessions/create/fulfilled (addOne)
+  S-->>L: событие замечено
+  L->>S: dispatch(fetchSensorData())
+  S-->>D: новые данные → селекторы пересчитывают ACWR, риск, уведомления
